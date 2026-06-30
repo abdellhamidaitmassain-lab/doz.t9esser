@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>doz t9sser - Football Matchmaking</title>
+<style>
+  :root{
+    --bg-0:#04130b;
+    --green-1:#0fae5e;
+    --green-2:#22e07f;
+    --card-bg:#0c2517;
+    --text-main:#f3f7f4;
+    --text-dim:#9fc2ab;
+    --text-faint:#6f9580;
+    --border-soft:rgba(255,255,255,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg-0);
+    color: var(--text-main);
+    line-height: 1.5;
+  }
+
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  select, input { font-family: inherit; }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    background: var(--bg-0);
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* NAVBAR */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: rgba(4,19,11,0.96);
+    border-bottom: 1px solid var(--border-soft);
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 46px; height: 46px; flex: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--green-2), var(--green-1));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 22px rgba(34,224,127,0.55);
+  }
+  .brand-icon svg { width: 24px; height: 24px; }
+  .brand-name { font-size: 17px; font-weight: 800; line-height: 1.15; }
+
+  .nav-links { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; }
+  .nav-link {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 700;
+    padding: 10px 14px; border-radius: 30px;
+    background: transparent; color: var(--text-main);
+    white-space: nowrap; cursor: pointer;
+  }
+  .nav-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .nav-link.cta { background: linear-gradient(135deg, var(--green-2), var(--green-1)); box-shadow: 0 0 16px rgba(34,224,127,0.45); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 54px 22px 40px;
+    background: linear-gradient(180deg, #0a2614 0%, #061a0e 55%, #04130b 100%);
+  }
+  .badge-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(34,224,127,0.12);
+    border: 1px solid rgba(34,224,127,0.35);
+    color: var(--green-2);
+    font-size: 13px; font-weight: 700;
+    padding: 8px 16px; border-radius: 30px;
+    margin-bottom: 24px;
+  }
+  .hero h1 { font-size: 40px; font-weight: 900; line-height: 1.15; letter-spacing: -0.5px; }
+  .hero h1 .accent {
+    background: linear-gradient(90deg, var(--green-2), #16d97a);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    display: block;
+  }
+  .hero p.lead { margin-top: 18px; font-size: 16px; color: var(--text-dim); max-width: 380px; }
+  .hero-ctas { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 16px; font-weight: 700;
+    padding: 17px 24px; border-radius: 14px; width: 100%;
+  }
+  .btn-primary { background: linear-gradient(120deg, #2be88a, #0fae5e); color: #06210f; box-shadow: 0 8px 30px rgba(34,224,127,0.35); }
+  .btn-secondary { background: #fff; color: #0a2614; }
+
+  .stats-row { margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .stat-card { background: rgba(4,18,10,0.7); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 18px 10px; text-align: center; }
+  .stat-num { font-size: 26px; font-weight: 800; color: var(--green-2); }
+  .stat-label { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+  /* GENERIC SECTION */
+  section { padding: 54px 22px; }
+  .section-title { font-size: 30px; font-weight: 800; text-align: center; letter-spacing: -0.4px; }
+  .section-sub { text-align: center; color: var(--text-dim); font-size: 15px; margin-top: 10px; }
+
+  .hiw-cards, .feature-cards { margin-top: 36px; display: flex; flex-direction: column; gap: 20px; }
+  .hiw-card, .feature-card { border-radius: 22px; padding: 34px 26px; text-align: center; border: 1px solid var(--border-soft); }
+  .hiw-card { background: linear-gradient(160deg, #0d2a18, #07190f); }
+  .feature-card.pink { background: linear-gradient(160deg, #2c2050, #1a1330); }
+  .feature-card.blue { background: linear-gradient(160deg, #0e2a3a, #07171f); }
+
+  .card-icon { width: 64px; height: 64px; margin: 0 auto 22px; border-radius: 18px; display: flex; align-items: center; justify-content: center; }
+  .card-icon svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 1.8; }
+  .card-icon.g1 { background: linear-gradient(135deg, var(--green-2), var(--green-1)); box-shadow: 0 0 24px rgba(34,224,127,0.4); }
+  .card-icon.pink-grad { background: linear-gradient(135deg, #ff6fd8, #b13cff); }
+  .card-icon.blue-grad { background: linear-gradient(135deg, #4fc3ff, #1d6fe0); }
+
+  .hiw-card h3, .feature-card h3 { font-size: 22px; font-weight: 800; margin-bottom: 14px; }
+  .hiw-card p, .feature-card p { color: var(--text-dim); font-size: 15px; }
+  .card-link { display: inline-block; margin-top: 18px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .card-link.green-text { color: var(--green-2); }
+  .card-link.blue-text { color: #6a8bff; }
+  .card-link.pink-text { color: #c861ff; }
+
+  /* MATCHES */
+  .matches-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 30px; }
+  .matches-header h2 { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+  .matches-header p { color: var(--text-dim); font-size: 15px; margin-top: 8px; }
+  .btn-pill-light { flex: none; background: #fff; color: #0a8f4f; font-weight: 800; font-size: 13px; padding: 11px 16px; border-radius: 30px; white-space: nowrap; cursor: pointer; }
+
+  .match-card { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 22px; overflow: hidden; margin-bottom: 26px; }
+  .match-photo { position: relative; height: 200px; display: flex; align-items: flex-end; padding: 18px; }
+  .match-photo.stadium { background: linear-gradient(0deg, rgba(0,0,0,0.65), rgba(0,0,0,0.1)), radial-gradient(ellipse at 50% 120%, #1b3a6e 0%, #0a1830 60%, #060d1c 100%); }
+  .match-photo.team { background: linear-gradient(0deg, rgba(0,0,0,0.6), rgba(0,0,0,0.05)), linear-gradient(120deg, #4a5c3a, #2c3a22); }
+  .match-photo.aerial { background: linear-gradient(0deg, rgba(0,0,0,0.45), rgba(0,0,0,0)), repeating-linear-gradient(90deg, #4caf3f 0 26px, #3f9b34 26px 52px); }
+
+  .spots-badge { position: absolute; top: 16px; right: 16px; background: linear-gradient(120deg, #2be88a, #0fae5e); color: #06210f; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 30px; }
+  .missing-badge { position: absolute; top: 16px; left: 16px; background: rgba(10,10,15,0.55); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 30px; }
+  .match-team-name { position: relative; z-index: 2; font-size: 26px; font-weight: 800; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+
+  .match-info { padding: 22px 22px 24px; }
+  .match-info-row { display: flex; align-items: center; gap: 12px; font-size: 15px; color: #e7f3ec; margin-bottom: 14px; }
+  .match-info-row svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--green-2); stroke-width: 2; }
+
+  .match-price-row { display: flex; align-items: center; justify-content: space-between; background: #0e2a1b; border-radius: 12px; padding: 14px 16px; margin: 4px 0 16px; }
+  .match-price-row .price-label { font-size: 13.5px; color: var(--text-dim); }
+  .match-price-row .price-value { font-size: 18px; font-weight: 800; color: var(--green-2); }
+  .match-price-row .price-value .unit { font-size: 12px; font-weight: 600; color: var(--text-dim); }
+
+  .btn-join { display: block; text-align: center; width: 100%; background: linear-gradient(120deg, #2be88a, #0fae5e); color: #06210f; font-weight: 800; font-size: 16px; padding: 16px; border-radius: 14px; cursor: pointer; }
+
+  /* FIND MATCHES PAGE */
+  .page-header { padding: 30px 22px 10px; }
+  .page-header h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.4px; }
+  .page-header p { color: var(--text-dim); font-size: 15px; margin-top: 8px; }
+
+  .filters-card { margin: 24px 22px 10px; background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 22px; padding: 26px 22px; }
+  .filters-title { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin-bottom: 22px; }
+  .filters-title svg { width: 18px; height: 18px; stroke: var(--green-2); fill: none; stroke-width: 2; }
+  .field-group { margin-bottom: 18px; }
+  .field-label { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: block; }
+  .field-select, .field-input { width: 100%; background: #0e2a18; border: 1px solid var(--border-soft); color: var(--text-main); font-size: 15px; padding: 14px 16px; border-radius: 12px; }
+  .field-input::placeholder { color: var(--text-faint); }
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--text-faint); fill: none; stroke-width: 2; }
+  .search-wrap .field-input { padding-left: 42px; }
+  .filters-divider { border: none; border-top: 1px solid var(--border-soft); margin: 20px 0; }
+
+  .results-list { padding: 30px 22px 10px; }
+
+  .cta-final { text-align: center; background: linear-gradient(180deg, #07210f, #04130b); }
+  .cta-final h2 { font-size: 32px; font-weight: 800; letter-spacing: -0.4px; }
+  .cta-final p { margin-top: 14px; color: var(--text-dim); font-size: 15px; }
+  .cta-final .btn-primary { margin-top: 28px; }
+
+  /* PROFILE PAGE */
+  .player-card { margin: 24px 22px; border-radius: 24px; padding: 28px 22px; background: linear-gradient(150deg, #ffce4d, #f0a31c 55%, #d9821a); border: 2px solid rgba(255,255,255,0.25); color: #3a2106; }
+  .player-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .player-rating { font-size: 50px; font-weight: 900; line-height: 1; }
+  .player-position { font-size: 17px; font-weight: 700; margin-top: 4px; }
+  .player-stars { margin-top: 10px; font-size: 18px; letter-spacing: 2px; }
+  .player-photo { width: 108px; height: 108px; border-radius: 18px; border: 3px solid rgba(255,255,255,0.5); background: linear-gradient(160deg, #2c3a22, #15200f); flex: none; position: relative; overflow: hidden; }
+  .player-photo svg { position: absolute; bottom: 10px; right: 14px; width: 46px; height: 46px; fill: none; stroke: #dfead7; stroke-width: 1.6; }
+  .player-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+  display: none; /* Ma tbanch ila ma kayna ta photo */
+}
+.player-photo input[type="file"] {
+  position: absolute;
+  inset: 0; /* Ghadi ychd lmorba3 kamlo */
+  opacity: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+.player-photo svg {
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: #dfead7;
+  stroke-width: 1.6;
+  pointer-events: none; /* Bach l clic ydouz l input */
+  z-index: 2;
+}
+.player-photo.has-photo svg {
+  display: none; /* Khbi l + ila kayna photo */
+}
+  .player-name { font-size: 23px; font-weight: 900; letter-spacing: 0.3px; margin-top: 22px; }
+  .player-stats-row { margin-top: 18px; display: grid; grid-template-columns: repeat(4,1fr); background: rgba(0,0,0,0.12); border-radius: 16px; padding: 18px 6px; }
+  .player-stat { text-align: center; }
+  .player-stat .num { font-size: 21px; font-weight: 800; }
+  .player-stat .lbl { font-size: 11px; font-weight: 700; opacity: 0.75; margin-top: 2px; }
+  .preferred-foot { margin-top: 18px; display: inline-flex; background: rgba(0,0,0,0.12); padding: 10px 20px; border-radius: 30px; font-size: 14px; font-weight: 700; }
+
+  .info-card { margin: 0 22px 22px; background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 22px; padding: 26px 22px; }
+  .info-card-title { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin-bottom: 20px; }
+  .info-card-title svg { width: 18px; height: 18px; stroke: var(--green-2); fill: none; stroke-width: 2; }
+  .info-row { display: flex; align-items: center; gap: 14px; font-size: 15px; color: #dceee3; margin-bottom: 16px; }
+  .info-row svg { width: 18px; height: 18px; flex: none; stroke: var(--green-2); fill: none; stroke-width: 2; }
+  .about-text { color: var(--text-dim); font-size: 15px; line-height: 1.7; }
+
+  .badges-list { display: flex; flex-direction: column; gap: 14px; }
+  .badge-row { display: flex; align-items: center; gap: 16px; background: #0e2a1b; border-radius: 16px; padding: 16px; }
+  .badge-icon { width: 52px; height: 52px; flex: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .badge-icon.orange { background: linear-gradient(135deg,#ff9d4d,#ff6b35); }
+  .badge-icon.blue { background: linear-gradient(135deg,#4fc3ff,#2273e0); }
+  .badge-icon.pink { background: linear-gradient(135deg,#e25fd1,#a23bd9); }
+  .badge-icon.green { background: linear-gradient(135deg,#2be88a,#0fae5e); }
+  .badge-text strong { display: block; font-size: 15px; font-weight: 800; }
+  .badge-text span { font-size: 13px; color: var(--text-dim); }
+
+  .perf-card { background: #0e2a1b; border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 14px; }
+  .perf-num { font-size: 34px; font-weight: 800; }
+  .perf-num.green { color: var(--green-2); }
+  .perf-num.blue { color: #4fa6ff; }
+  .perf-num.purple { color: #c861ff; }
+  .perf-lbl { color: var(--text-dim); font-size: 14px; margin-top: 6px; }
+
+  .history-item { background: #0e2a1b; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  .history-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .history-left { display: flex; align-items: center; gap: 10px; }
+  .pos-tag { background: rgba(34,224,127,0.15); color: var(--green-2); font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 8px; }
+  .history-left strong { font-size: 16px; font-weight: 700; }
+  .result-tag { font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 20px; }
+  .result-tag.win { background: rgba(34,224,127,0.15); color: var(--green-2); }
+  .result-tag.draw { background: rgba(240,190,40,0.15); color: #e0c33d; }
+  .result-tag.loss { background: rgba(240,60,60,0.15); color: #ef6464; }
+  .history-bottom { display: flex; align-items: center; justify-content: space-between; }
+  .history-date { color: var(--text-faint); font-size: 13.5px; }
+  .history-stats { font-size: 14px; color: #cfe6da; }
+  .history-stats .g { color: var(--green-2); font-weight: 700; }
+  .history-stats .a { color: #4fa6ff; font-weight: 700; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .footer-space { height: 30px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M6 21h12M8 21v-3a4 4 0 0 1 8 0v3M6 3h2v6a4 4 0 0 0 8 0V3h2M9 3v2a3 3 0 0 0 6 0V3" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+      <div class="brand-name">doz<br>t9sser</div>
+    </div>
+    <nav class="nav-links">
+      <span class="nav-link" id="nav-matches">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+        Find Matches
+      </span>
+      <span class="nav-link cta" id="nav-profile">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"></path></svg>
+        Profile
+      </span>
+    </nav>
+  </header>
+
+  <div class="page active" id="page-home">
+
+    <section class="hero">
+      <div class="badge-pill">MOROCCO's #1 Football Community</div>
+      <h1>Find Your Perfect Match<span class="accent">Players . Fields . Games</span></h1>
+      <p class="lead">Connect with players, discover matches, and book fields near you. Your next game is just a click away!</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary">Join Now - It's Free!</button>
+        <button class="btn btn-secondary">Learn More</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">1,200+</div><div class="stat-label">Active Players</div></div>
+        <div class="stat-card"><div class="stat-num">350+</div><div class="stat-label">Matches/Week</div></div>
+        <div class="stat-card"><div class="stat-num">45+</div><div class="stat-label">Fields</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-sub">Three simple ways to get in the game</p>
+      <div class="hiw-cards">
+        <div class="hiw-card">
+          <div class="card-icon g1">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.3"></circle><path d="M15.5 13c2.5 0 4.5 1.8 4.5 4.5"></path></svg>
+          </div>
+          <h3>Find a Match</h3>
+          <p>Browse available games in your area and join teams looking for players. Filter by position, time, and location.</p>
+          <span class="card-link green-text" data-goto="matches">Explore Matches &rarr;</span>
+        </div>
+
+        <div class="feature-card pink">
+          <div class="card-icon pink-grad">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.5-9C0.8 8.4 2 4.8 5.3 4.1 7.4 3.6 9 4.5 10 6.2"></path><circle cx="12" cy="9" r="2.5"></circle><path d="M19 21v-6M22 18h-6"></path></svg>
+          </div>
+          <h3>Need a Player</h3>
+          <p>Post your team's open positions and connect with available players. Fill your roster in minutes!</p>
+          <span class="card-link blue-text" data-goto="matches">Post a Spot &rarr;</span>
+        </div>
+
+        <div class="feature-card blue">
+          <div class="card-icon blue-grad">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"></circle><path d="M12 21s7-6.5 7-11A7 7 0 0 0 5 10c0 4.5 7 11 7 11z"></path></svg>
+          </div>
+          <h3>Book a Field</h3>
+          <p>Reserve pitches at top facilities across Lebanon. Natural grass, artificial turf, or indoor - we've got it all.</p>
+          <span class="card-link pink-text">View Fields &rarr;</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="matches-header">
+        <div>
+          <h2>Latest Matches</h2>
+          <p>Available games happening soon</p>
+        </div>
+        <button class="btn-pill-light" data-goto="matches">View All Matches</button>
+      </div>
+
+      <div class="match-card">
+        <div class="match-photo aerial">
+          <span class="missing-badge">1 Defender needed</span>
+          <span class="spots-badge">3 spots open</span>
+          <span class="match-team-name">Weekend Warriors</span>
+        </div>
+        <div class="match-info">
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>Saturday, 4:00 PM</div>
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.3"></circle></svg>Green Valley Sports Complex</div>
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M5 4h14v3a7 7 0 0 1-14 0V4z"></path><path d="M5 5H2v2a3 3 0 0 0 3 3M19 5h3v2a3 3 0 0 1-3 3"></path></svg>Artificial Turf</div>
+          <div class="match-price-row"><span class="price-label">Price per player</span><span class="price-value">$8 <span class="unit">/ player</span></span></div>
+          <button class="btn-join" data-goto="matches">Request to Join</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-final">
+      <h2>Ready to Play?</h2>
+      <p>Join thousands of players finding their perfect match every week</p>
+      <button class="btn btn-primary">Get Started Now</button>
+    </section>
+
+    <div class="footer-space"></div>
+  </div>
+
+  <div class="page" id="page-matches">
+    <div class="page-header">
+      <h1>Find Your Match</h1>
+      <p>Browse available games and request to join</p>
+    </div>
+
+    <div class="filters-card">
+      <div class="filters-title">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M7 6v3M4 12h16M13 12v3M4 18h16M9 18v3"></path></svg>
+        Filters
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">City</label>
+        <select class="field-select"><option>AGADIR</option></select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Neighborhood</label>
+        <select class="field-select"><option>IHCHACH<option>SALAM<option>DAKHLA<option>ALHOUDA<option>ADRAR<option>HAY MOHAMMADI<option>TALBORJT<option>LES AMICALES<option>ABATOIR<option>FOUNTY<option>TADDART<option>HAY CHARAF<option>FARAH<option>BEN SERGAO<option>TIKIOUIN<option>TILILA<option>ASSAKA<option>DRARGA<option>DCHEIRA<option>DCHEIRA JIHADIA<option>INZGANE<option>AIT MELOUL<option>BIOUGRA</option></select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Time</label>
+        <select class="field-select"><option>7:00 TO 8:00<option>9:00 TO 10:00<option>11:00 TO 12:00<option>13:00 TO 14:00<option>15:00 TO 16:00<option>17:00 TO 18:00<option>19:00 TO 20:00<option>21:00 TO 22:00<option>23:00 TO 00:00<option>1:00 TO 2:00<option>3:00 TO 4:00<option>5:00 TO 6:00</option></select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Turf Type</label>
+        <select class="field-select"><option>NATURAL<option>ARTIFICIAL<option>HYBRED</option></select>
+      </div>
+
+      <hr class="filters-divider">
+
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label">Search Team</label>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+          <input class="field-input" type="text" placeholder="Team name...">
+        </div>
+      </div>
+    </div>
+
+    <div class="results-list">
+      <div class="match-card">
+        <div class="match-photo stadium">
+          <span class="missing-badge">1 Goalkeeper needed</span>
+          <span class="spots-badge">1 spots open</span>
+          <span class="match-team-name">Sunset FC</span>
+        </div>
+        <div class="match-info">
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>Sunday, 6:30 PM</div>
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.3"></circle></svg>Downtown Arena</div>
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M5 4h14v3a7 7 0 0 1-14 0V4z"></path><path d="M5 5H2v2a3 3 0 0 0 3 3M19 5h3v2a3 3 0 0 1-3 3"></path></svg>Indoor Turf</div>
+          <div class="match-price-row"><span class="price-label">Price per player</span><span class="price-value">$10 <span class="unit">/ player</span></span></div>
+          <button class="btn-join">Request to Join</button>
+        </div>
+      </div>
+
+      <div class="match-card">
+        <div class="match-photo team">
+          <span class="missing-badge">2 Midfielders needed</span>
+          <span class="spots-badge">5 spots open</span>
+          <span class="match-team-name">City Strikers</span>
+        </div>
+        <div class="match-info">
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>Friday, 8:00 PM</div>
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.3"></circle></svg>Riverside Field</div>
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M5 4h14v3a7 7 0 0 1-14 0V4z"></path><path d="M5 5H2v2a3 3 0 0 0 3 3M19 5h3v2a3 3 0 0 1-3 3"></path></svg>Natural Turf</div>
+          <div class="match-price-row"><span class="price-label">Price per player</span><span class="price-value">$7 <span class="unit">/ player</span></span></div>
+          <button class="btn-join">Request to Join</button>
+        </div>
+      </div>
+
+      <div class="match-card">
+        <div class="match-photo aerial">
+          <span class="missing-badge">1 Defender needed</span>
+          <span class="spots-badge">3 spots open</span>
+          <span class="match-team-name">Weekend Warriors</span>
+        </div>
+        <div class="match-info">
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>Saturday, 4:00 PM</div>
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.3"></circle></svg>Green Valley Sports Complex</div>
+          <div class="match-info-row"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M5 4h14v3a7 7 0 0 1-14 0V4z"></path><path d="M5 5H2v2a3 3 0 0 0 3 3M19 5h3v2a3 3 0 0 1-3 3"></path></svg>Artificial Turf</div>
+          <div class="match-price-row"><span class="price-label">Price per player</span><span class="price-value">$8 <span class="unit">/ player</span></span></div>
+          <button class="btn-join">Request to Join</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-space"></div>
+  </div>
+
+  <div class="page" id="page-profile">
+
+    <div class="player-card">
+      <div class="player-top">
+        <div>
+          <div class="player-rating">109</div>
+          <div class="player-position">ST</div>
+          <div class="player-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        </div>
+        <div class="player-photo">
+  <img id="profilePreview" alt="Photo dyalk">
+  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"></path></svg>
+  <input type="file" id="photoUpload" accept="image/*">
+</div>
+        </div>
+      </div>
+      <div class="player-name">ABDELHAMID AIT MASSAIN</div>
+      <div class="player-stats-row">
+        <div class="player-stat"><div class="num">87</div><div class="lbl">MATCHES</div></div>
+        <div class="player-stat"><div class="num">34</div><div class="lbl">GOALS</div></div>
+        <div class="player-stat"><div class="num">22</div><div class="lbl">ASSISTS</div></div>
+        <div class="player-stat"><div class="num">0.4</div><div class="lbl">G/M</div></div>
+      </div>
+      <div class="preferred-foot">Preferred Foot: Right</div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-title">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"></circle><path d="M9 13l-1 8 4-2 4 2-1-8"></path></svg>
+        Personal Info
+      </div>
+      <div class="info-row"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>Age: 18 years</div>
+      <div class="info-row"><svg viewBox="0 0 24 24"><path d="M12 21s-7-7.5-7-12a7 7 0 1 1 14 0c0 4.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.3"></circle></svg>BIOUGRA, AGADIR</div>
+      <div class="info-row"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>abdellhamidaitmassain@gmail.com</div>
+      <div class="info-row"><svg viewBox="0 0 24 24"><path d="M5 4h3l2 5-2 1a11 11 0 0 0 6 6l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>+961 71 234 567</div>
+      <div class="info-row" style="margin-bottom:0;"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8M21 8V3h-5"></path></svg>Joined: January 2025</div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-title" style="margin-bottom:14px;">About</div>
+      <p class="about-text">Passionate striker with 5+ years of amateur football experience. Love the beautiful game and meeting new teammates!</p>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-title">
+        <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M5 4h14v3a7 7 0 0 1-14 0V4z"></path><path d="M5 5H2v2a3 3 0 0 0 3 3M19 5h3v2a3 3 0 0 1-3 3"></path></svg>
+        Earned Badges
+      </div>
+      <div class="badges-list">
+        <div class="badge-row">
+          <div class="badge-icon orange">&#127919;</div>
+          <div class="badge-text"><strong>Top Scorer</strong><span>Scored 5+ goals in a month</span></div>
+        </div>
+        <div class="badge-row">
+          <div class="badge-icon blue">&#9201;</div>
+          <div class="badge-text"><strong>Always on Time</strong><span>Never missed a scheduled match</span></div>
+        </div>
+        <div class="badge-row">
+          <div class="badge-icon pink">&#128101;</div>
+          <div class="badge-text"><strong>Team Player</strong><span>10+ assists in total</span></div>
+        </div>
+        <div class="badge-row">
+          <div class="badge-icon green">&#129351;</div>
+          <div class="badge-text"><strong>Century Club</strong><span>Played 50+ matches</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-title">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+        Match History
+      </div>
+      <div class="history-item">
+        <div class="history-top">
+          <div class="history-left"><span class="pos-tag">ST</span><strong>Weekend Warriors</strong></div>
+          <span class="result-tag win">Win 3-2</span>
+        </div>
+        <div class="history-bottom">
+          <span class="history-date">June 20, 2026</span>
+          <span class="history-stats"><span class="g">2</span> goals &nbsp; <span class="a">0</span> assists</span>
+        </div>
+      </div>
+      <div class="history-item">
+        <div class="history-top">
+          <div class="history-left"><span class="pos-tag">ST</span><strong>Sunset FC</strong></div>
+          <span class="result-tag draw">Draw 1-1</span>
+        </div>
+        <div class="history-bottom">
+          <span class="history-date">June 15, 2026</span>
+          <span class="history-stats"><span class="g">0</span> goals &nbsp; <span class="a">1</span> assists</span>
+        </div>
+      </div>
+      <div class="history-item">
+        <div class="history-top">
+          <div class="history-left"><span class="pos-tag">RW</span><strong>City Strikers</strong></div>
+          <span class="result-tag loss">Loss 0-2</span>
+        </div>
+        <div class="history-bottom">
+          <span class="history-date">June 10, 2026</span>
+          <span class="history-stats"><span class="g">0</span> goals &nbsp; <span class="a">0</span> assists</span>
+        </div>
+      </div>
+      <div class="history-item" style="margin-bottom:0;">
+        <div class="history-top">
+          <div class="history-left"><span class="pos-tag">ST</span><strong>Elite Squad</strong></div>
+          <span class="result-tag win">Win 4-1</span>
+        </div>
+        <div class="history-bottom">
+          <span class="history-date">June 5, 2026</span>
+          <span class="history-stats"><span class="g">1</span> goals &nbsp; <span class="a">2</span> assists</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-title">
+        <svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8M21 8V3h-5"></path></svg>
+        Performance Overview
+      </div>
+      <div class="perf-card">
+        <div class="perf-num green">0.64</div>
+        <div class="perf-lbl">Goal Contributions/Match</div>
+      </div>
+      <div class="perf-card">
+        <div class="perf-num blue">50%</div>
+        <div class="perf-lbl">Win Rate</div>
+      </div>
+      <div class="perf-card" style="margin-bottom:0;">
+        <div class="perf-num purple">4</div>
+        <div class="perf-lbl">Badges Earned</div>
+      </div>
+    </div>
+
+    <div class="footer-space"></div>
+  </div>
+
+</div>
+
+<script>
+function showPage(name) {
+  var pages = document.getElementsByClassName('page');
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].className = 'page';
+  }
+  var target = document.getElementById('page-' + name);
+  if (target) {
+    target.className = 'page active';
+  }
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('nav-matches').onclick = function () { showPage('matches'); };
+document.getElementById('nav-profile').onclick = function () { showPage('profile'); };
+
+var gotoEls = document.querySelectorAll('[data-goto]');
+for (var i = 0; i < gotoEls.length; i++) {
+  gotoEls[i].onclick = function () {
+    showPage(this.getAttribute('data-goto'));
+  };
+  const photoUpload = document.getElementById('photoUpload');
+const profilePreview = document.getElementById('profilePreview');
+const photoBox = document.querySelector('.player-photo');
+
+// Jbed photo mn localStorage ila kayna
+const savedPhoto = localStorage.getItem('dozT9sserPhoto');
+if (savedPhoto) {
+  profilePreview.src = savedPhoto;
+  profilePreview.style.display = 'block';
+  photoBox.classList.add('has-photo');
+}
+
+photoUpload.addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const imgURL = event.target.result;
+      profilePreview.src = imgURL;
+      profilePreview.style.display = 'block';
+      photoBox.classList.add('has-photo');
+      localStorage.setItem('dozT9sserPhoto', imgURL); // Bach matmchi t3awd t7otha kola mara
+    };
+    reader.readAsDataURL(file);
+  }
+});
+}
+</script>
+
+</body>
+</html>
